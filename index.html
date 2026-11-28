@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secret Envelope: Word Impostor</title>
+  <style>
+    :root {
+      --bg: #FAF6F0;
+      --surface: #FFFDF9;
+      --surface-alt: #F4EDE2;
+      --border: #E5DACB;
+      --border-strong: #D3C3AE;
+      --text: #2B2118;
+      --text-muted: #6E5D4F;
+      --crimson: #B8292F;
+      --crimson-dark: #8F1D22;
+      --crimson-soft: #FBEAEA;
+      --gold: #C6923A;
+      --gold-soft: #FDF5E6;
+      --forest: #245C3E;
+      --forest-soft: #E9F4EE;
+      --shadow-sm: 0 2px 8px rgba(43, 33, 24, 0.06);
+      --shadow-md: 0 8px 24px rgba(43, 33, 24, 0.10);
+      --shadow-lg: 0 18px 42px rgba(43, 33, 24, 0.18);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(rgba(198, 146, 58, 0.08) 1px, transparent 0),
+        radial-gradient(rgba(43, 33, 24, 0.04) 1px, transparent 0);
+      background-size: 28px 28px;
+      background-position: 0 0, 14px 14px;
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .serif {
+      font-family: Georgia, "Times New Roman", Times, serif;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: clamp(1.65rem, 4vw, 2.25rem);
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    /* Stationery Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    /* How to Play Card */
+    .rules-card {
+      background: linear-gradient(180deg, #FFFDF9 0%, #F9F2E7 100%);
+      border: 1px solid var(--border-strong);
+      position: relative;
+    }
+
+    .rules-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .rules-title {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px 14px;
+    }
+
+    @media (max-width: 600px) {
+      .rules-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .rule-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .rule-num {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--crimson);
+      color: #FFFDF9;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .rule-item strong {
+      color: var(--text);
+    }
+
+    /* Setup Controls */
+    .setup-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed var(--border);
+      margin-bottom: 14px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .control-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+    }
+
+    .stepper button {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: none;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .stepper button:hover:not(:disabled) {
+      background: var(--gold-soft);
+    }
+
+    .stepper button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .stepper span {
+      min-width: 68px;
+      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      padding: 0 6px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: var(--crimson);
+      color: #FFFDF9;
+      box-shadow: 0 2px 6px rgba(184, 41, 47, 0.25);
+    }
+
+    .segmented button:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-primary {
+      background: var(--crimson);
+      color: #FFFDF9;
+      box-shadow: 0 4px 12px rgba(184, 41, 47, 0.24);
+    }
+
+    .btn-primary:hover {
+      background: var(--crimson-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #FFFDF9;
+      box-shadow: 0 4px 12px rgba(198, 146, 58, 0.25);
+    }
+
+    .btn-gold:hover {
+      filter: brightness(0.95);
+    }
+
+    .btn-forest {
+      background: var(--forest);
+      color: #FFFDF9;
+      box-shadow: 0 4px 12px rgba(36, 92, 62, 0.22);
+    }
+
+    .btn-forest:hover {
+      filter: brightness(0.94);
+    }
+
+    /* Category Pills */
+    .category-bar {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .cat-pill {
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cat-pill:hover {
+      border-color: var(--gold);
+      color: var(--text);
+    }
+
+    .cat-pill.active {
+      background: var(--text);
+      color: #FFFDF9;
+      border-color: var(--text);
+    }
+
+    /* Edit Names Drawer */
+    .names-drawer {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .names-drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .names-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 8px;
+    }
+
+    .name-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 10px;
+    }
+
+    .name-input-wrap span {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 6px;
+    }
+
+    .name-input-wrap input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      outline: none;
+    }
+
+    /* Status & Action Row */
+    .deal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 18px 0 14px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--crimson);
+    }
+
+    /* Wax-Sealed Envelopes Grid */
+    .envelopes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .envelope {
+      position: relative;
+      height: 176px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 14px 18px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      user-select: none;
+    }
+
+    .envelope:hover:not(.viewed) {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--gold);
+    }
+
+    /* Diagonal V-flap SVG */
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 98px;
+      pointer-events: none;
+    }
+
+    .envelope-name {
+      position: relative;
+      z-index: 2;
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      background: rgba(255, 253, 249, 0.92);
+      padding: 3px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      max-width: 92%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wax-seal {
+      position: relative;
+      z-index: 2;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #D43B42 0%, #B8292F 62%, #88191E 100%);
+      box-shadow:
+        0 4px 10px rgba(136, 25, 30, 0.36),
+        inset 0 2px 4px rgba(255, 255, 255, 0.25),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FDF5E6;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      transition: transform 0.18s ease;
+    }
+
+    .wax-seal::after {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(253, 245, 230, 0.55);
+    }
+
+    .envelope:hover:not(.viewed) .wax-seal {
+      transform: scale(1.06);
+    }
+
+    .envelope-hint {
+      position: relative;
+      z-index: 2;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* Viewed Envelope State */
+    .envelope.viewed {
+      background: var(--surface-alt);
+      border-style: dashed;
+      border-color: var(--border);
+      cursor: default;
+      opacity: 0.78;
+    }
+
+    .viewed-badge {
+      position: relative;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--forest-soft);
+      color: var(--forest);
+      border: 1px solid rgba(36, 92, 62, 0.25);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    /* Private Reveal Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 24, 16, 0.78);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+      animation: fadeIn 0.18s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .reveal-card {
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface);
+      border: 2px solid var(--border-strong);
+      border-radius: 22px;
+      padding: 26px 22px 22px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+      animation: popUp 0.22s ease;
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: translateY(12px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .reveal-player {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .role-badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .role-crew {
+      background: var(--forest-soft);
+      color: var(--forest);
+      border: 1px solid rgba(36, 92, 62, 0.28);
+    }
+
+    .role-impostor {
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border: 1px solid rgba(184, 41, 47, 0.3);
+    }
+
+    .cat-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(198, 146, 58, 0.32);
+      padding: 3px 11px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    .secret-word {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: clamp(1.85rem, 6vw, 2.4rem);
+      font-weight: 700;
+      color: var(--text);
+      margin: 6px 0 14px;
+      line-height: 1.2;
+    }
+
+    .impostor-alert-title {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--crimson);
+      margin: 4px 0 8px;
+    }
+
+    .vague-clue-box {
+      background: var(--gold-soft);
+      border: 1.5px solid rgba(198, 146, 58, 0.48);
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin: 14px 0;
+    }
+
+    .vague-clue-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #8F6319;
+      margin-bottom: 4px;
+    }
+
+    .vague-clue-text {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .vague-clue-note {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .reveal-tip {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin: 0 0 18px;
+    }
+
+    .multi-imp-note {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--crimson);
+      background: var(--crimson-soft);
+      padding: 5px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      display: inline-block;
+    }
+
+    /* Clue Rounds Screen */
+    .round-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .round-tab {
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border-radius: 12px;
+      padding: 10px 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .round-tab.active {
+      background: var(--surface);
+      border-color: var(--crimson);
+      color: var(--crimson);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .round-prompt-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .round-prompt-box h3 {
+      margin: 0 0 6px;
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 1.25rem;
+      color: var(--text);
+    }
+
+    .round-prompt-box p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .meta-badge {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Voting Grid */
+    .vote-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+
+    .vote-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 12px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .vote-card:hover {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+    }
+
+    .vote-card.selected {
+      border-color: var(--crimson);
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      box-shadow: 0 4px 12px rgba(184, 41, 47, 0.16);
+    }
+
+    /* Outcome Reveal */
+    .outcome-banner {
+      text-align: center;
+      padding: 18px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .outcome-win {
+      background: var(--forest-soft);
+      border: 1.5px solid rgba(36, 92, 62, 0.3);
+      color: var(--forest);
+    }
+
+    .outcome-lose {
+      background: var(--crimson-soft);
+      border: 1.5px solid rgba(184, 41, 47, 0.3);
+      color: var(--crimson);
+    }
+
+    .outcome-banner h2 {
+      margin: 0 0 6px;
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 1.55rem;
+    }
+
+    .outcome-banner p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 520px) {
+      .summary-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .summary-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+    }
+
+    .summary-box .lbl {
+      font-size: 0.73rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .summary-box .val {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .roster-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .roster-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .roster-item.is-imp {
+      background: var(--crimson-soft);
+      border-color: rgba(184, 41, 47, 0.32);
+    }
+
+    .pill-mini {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .pill-imp {
+      background: var(--crimson);
+      color: #FFFDF9;
+    }
+
+    .pill-crew {
+      background: var(--forest-soft);
+      color: var(--forest);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .center-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="eyebrow">Pass &amp; Play Party Game</div>
+      <h1>Secret Envelope: Word Impostor</h1>
+      <p class="subtitle">Unseal your envelope, blend in with subtle clues, and unmask the Impostor.</p>
+    </header>
+
+    <!-- How to Play & Quick Rules -->
+    <section class="card rules-card" id="rulesCard">
+      <div class="rules-header">
+        <h2 class="rules-title">How to Play &amp; Quick Rules</h2>
+      </div>
+      <div class="rules-grid">
+        <div class="rule-item">
+          <span class="rule-num">1</span>
+          <div><strong>Secret Peek:</strong> Pass the phone around. Open only your own envelope, check your card, and tap <strong>Hide &amp; Pass</strong>.</div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-num">2</span>
+          <div><strong>One Clue Per Round:</strong> Crewmates share one secret word; Impostors have no word. Give a 1-word or short-phrase clue each round.</div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-num">3</span>
+          <div><strong>Impostor Round 1 Clue:</strong> Every Impostor gets a <strong>vague Round 1 clue</strong> on their card to blend in—never say it word-for-word.</div>
+        </div>
+        <div class="rule-item">
+          <span class="rule-num">4</span>
+          <div><strong>Discuss &amp; Vote:</strong> After 2 or 3 clue rounds, debate who sounded suspicious and tap <strong>Ready to Vote</strong> to reveal the truth.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Setup & Category Bar -->
+    <section class="card" id="setupSection">
+      <div class="setup-bar">
+        <div class="control-group">
+          <span class="control-label">Players</span>
+          <div class="stepper">
+            <button type="button" id="decPlayers" aria-label="Decrease players">−</button>
+            <span id="playerCountLabel">6 Players</span>
+            <button type="button" id="incPlayers" aria-label="Increase players">+</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <span class="control-label">Impostors</span>
+          <div class="segmented">
+            <button type="button" id="imp1Btn" class="active">1 Impostor</button>
+            <button type="button" id="imp2Btn">2 Impostors</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <button type="button" class="btn btn-outline" id="toggleNamesBtn">Edit Names</button>
+        </div>
+      </div>
+
+      <div class="category-bar" id="categoryBar"></div>
+
+      <div class="names-drawer hidden" id="namesDrawer">
+        <div class="names-drawer-header">
+          <span class="control-label">Customize Player Names</span>
+          <button type="button" class="btn btn-outline" id="resetNamesBtn" style="padding: 4px 12px; font-size: 0.78rem;">Reset</button>
+        </div>
+        <div class="names-grid" id="namesGrid"></div>
+      </div>
+    </section>
+
+    <!-- PHASE 1: ENVELOPES DEAL -->
+    <main id="dealView">
+      <div class="deal-toolbar">
+        <div class="status-pill">
+          <span class="dot"></span>
+          <span id="viewedStatus">0 / 6 Envelopes Viewed</span>
+        </div>
+        <div class="control-group">
+          <button type="button" class="btn btn-outline" id="redoDealBtn">New Word / Redo Deal</button>
+          <button type="button" class="btn btn-primary hidden" id="goToRoundsBtn">Start Clue Rounds →</button>
+        </div>
+      </div>
+
+      <div class="envelopes-grid" id="envelopesGrid"></div>
+    </main>
+
+    <!-- PHASE 2: CLUE ROUNDS -->
+    <section class="card hidden" id="roundsView">
+      <div class="meta-badges" id="roundsMeta"></div>
+
+      <div class="round-tabs">
+        <button type="button" class="round-tab active" data-round="1">Round 1</button>
+        <button type="button" class="round-tab" data-round="2">Round 2</button>
+        <button type="button" class="round-tab" data-round="3">Round 3</button>
+      </div>
+
+      <div class="round-prompt-box" id="roundPromptBox"></div>
+
+      <div class="center-actions">
+        <button type="button" class="btn btn-outline" id="roundsRedoBtn">New Word / Redo Deal</button>
+        <button type="button" class="btn btn-primary" id="startVoteBtn">Ready to Vote →</button>
+      </div>
+    </section>
+
+    <!-- PHASE 3: GROUP VOTING -->
+    <section class="card hidden" id="voteView">
+      <div style="text-align: center;">
+        <h2 class="serif" style="margin: 0 0 4px;">Who is the Impostor?</h2>
+        <p class="subtitle" style="margin: 0;">Discuss as a group, then tap the player everyone agrees to vote out.</p>
+      </div>
+
+      <div class="vote-grid" id="voteGrid"></div>
+
+      <div class="center-actions">
+        <button type="button" class="btn btn-outline" id="backToRoundsBtn">← Back to Clues</button>
+        <button type="button" class="btn btn-primary hidden" id="confirmVoteBtn">Confirm Vote</button>
+      </div>
+    </section>
+
+    <!-- PHASE 4: OUTCOME REVEAL -->
+    <section class="card hidden" id="revealView">
+      <div id="outcomeBanner" class="outcome-banner"></div>
+
+      <div class="summary-strip" id="summaryStrip"></div>
+
+      <div class="control-label" style="margin-bottom: 8px;">Full Round Roster</div>
+      <div class="roster-list" id="rosterList"></div>
+
+      <div class="center-actions">
+        <button type="button" class="btn btn-primary" id="nextRoundBtn">Play Next Round →</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Private Envelope Peek Modal -->
+  <div class="modal-backdrop hidden" id="peekModal">
+    <div class="reveal-card" id="revealCardContent"></div>
+  </div>
+
+  <script>
+    const WORD_DECK = [{"word": "Umbrella", "category": "Objects", "vagueClue": "Weather protection"}, {"word": "Sunglasses", "category": "Objects", "vagueClue": "Bright day essential"}, {"word": "Backpack", "category": "Objects", "vagueClue": "Carried on shoulders"}, {"word": "Power Bank", "category": "Objects", "vagueClue": "Travel lifesaver"}, {"word": "Alarm Clock", "category": "Objects", "vagueClue": "Morning routine"}, {"word": "Toothbrush", "category": "Objects", "vagueClue": "Bathroom staple"}, {"word": "Passport", "category": "Objects", "vagueClue": "Official booklet"}, {"word": "Earphones", "category": "Objects", "vagueClue": "Personal audio"}, {"word": "Candle", "category": "Objects", "vagueClue": "Melts slowly"}, {"word": "Mirror", "category": "Objects", "vagueClue": "Found on walls"}, {"word": "Wallet", "category": "Objects", "vagueClue": "Pocket essential"}, {"word": "Keychain", "category": "Objects", "vagueClue": "Jingles in pockets"}, {"word": "Pressure Cooker", "category": "Objects", "vagueClue": "Kitchen hardware"}, {"word": "Ceiling Fan", "category": "Objects", "vagueClue": "Overhead comfort"}, {"word": "Notebook", "category": "Objects", "vagueClue": "Desk item"}, {"word": "Helmet", "category": "Objects", "vagueClue": "Safety gear"}, {"word": "Extension Cord", "category": "Objects", "vagueClue": "Home utility"}, {"word": "Thermos Flask", "category": "Objects", "vagueClue": "Keeps temperature"}, {"word": "Airport", "category": "Places", "vagueClue": "Lots of waiting"}, {"word": "Movie Theater", "category": "Places", "vagueClue": "Dark indoor seating"}, {"word": "Railway Station", "category": "Places", "vagueClue": "Crowded transit hub"}, {"word": "Library", "category": "Places", "vagueClue": "Quiet atmosphere"}, {"word": "Supermarket", "category": "Places", "vagueClue": "Aisles and carts"}, {"word": "Hospital", "category": "Places", "vagueClue": "Clean and serious"}, {"word": "Beach", "category": "Places", "vagueClue": "Open outdoor spot"}, {"word": "Gym", "category": "Places", "vagueClue": "Daily effort"}, {"word": "Coffee Shop", "category": "Places", "vagueClue": "Casual hangout"}, {"word": "Amusement Park", "category": "Places", "vagueClue": "Weekend excitement"}, {"word": "Museum", "category": "Places", "vagueClue": "Look, don't touch"}, {"word": "Wedding Hall", "category": "Places", "vagueClue": "Big celebration"}, {"word": "Petrol Pump", "category": "Places", "vagueClue": "Quick roadside stop"}, {"word": "Rooftop Terrace", "category": "Places", "vagueClue": "Evening breeze"}, {"word": "Classroom", "category": "Places", "vagueClue": "Rows of seats"}, {"word": "Cricket Stadium", "category": "Places", "vagueClue": "Loud crowd energy"}, {"word": "Hill Station", "category": "Places", "vagueClue": "Cool getaway"}, {"word": "Barber Shop", "category": "Places", "vagueClue": "Monthly visit"}, {"word": "Masala Chai", "category": "Food & Drinks", "vagueClue": "Daily warm comfort"}, {"word": "Pani Puri", "category": "Food & Drinks", "vagueClue": "Quick street bite"}, {"word": "Biryani", "category": "Food & Drinks", "vagueClue": "Weekend feast"}, {"word": "Masala Dosa", "category": "Food & Drinks", "vagueClue": "Crispy breakfast"}, {"word": "Samosa", "category": "Food & Drinks", "vagueClue": "Evening snack"}, {"word": "Gulab Jamun", "category": "Food & Drinks", "vagueClue": "Festive sweet"}, {"word": "Cold Coffee", "category": "Food & Drinks", "vagueClue": "Chilled cafe order"}, {"word": "Pizza", "category": "Food & Drinks", "vagueClue": "Shared in slices"}, {"word": "Ice Cream", "category": "Food & Drinks", "vagueClue": "Melts fast"}, {"word": "Mango", "category": "Food & Drinks", "vagueClue": "Seasonal favorite"}, {"word": "Popcorn", "category": "Food & Drinks", "vagueClue": "Light crunchy snack"}, {"word": "Maggi Noodles", "category": "Food & Drinks", "vagueClue": "Late-night fix"}, {"word": "Filter Coffee", "category": "Food & Drinks", "vagueClue": "Strong morning aroma"}, {"word": "Paneer Tikka", "category": "Food & Drinks", "vagueClue": "Smoky starter"}, {"word": "Coconut Water", "category": "Food & Drinks", "vagueClue": "Natural refreshment"}, {"word": "Dark Chocolate", "category": "Food & Drinks", "vagueClue": "Rich treat"}, {"word": "Lemonade", "category": "Food & Drinks", "vagueClue": "Tangy and refreshing"}, {"word": "Idli Sambar", "category": "Food & Drinks", "vagueClue": "Steamed classic"}, {"word": "Chess", "category": "Games & Pop", "vagueClue": "Quiet strategy"}, {"word": "Ludo", "category": "Games & Pop", "vagueClue": "Friendship tester"}, {"word": "Cricket", "category": "Games & Pop", "vagueClue": "Long match"}, {"word": "Poker", "category": "Games & Pop", "vagueClue": "Bluffing required"}, {"word": "Hide and Seek", "category": "Games & Pop", "vagueClue": "Childhood classic"}, {"word": "Karaoke", "category": "Games & Pop", "vagueClue": "Microphone bravery"}, {"word": "Video Game", "category": "Games & Pop", "vagueClue": "Screen pastime"}, {"word": "Formula 1", "category": "Games & Pop", "vagueClue": "High speed"}, {"word": "Badminton", "category": "Games & Pop", "vagueClue": "Fast reflexes"}, {"word": "Sudoku", "category": "Games & Pop", "vagueClue": "Logic puzzle"}, {"word": "Treasure Hunt", "category": "Games & Pop", "vagueClue": "Following clues"}, {"word": "Stand-up Comedy", "category": "Games & Pop", "vagueClue": "Live entertainment"}, {"word": "Superhero Movie", "category": "Games & Pop", "vagueClue": "Big screen action"}, {"word": "Podcast", "category": "Games & Pop", "vagueClue": "Commute listening"}, {"word": "Jigsaw Puzzle", "category": "Games & Pop", "vagueClue": "Patience and pieces"}, {"word": "Tug of War", "category": "Games & Pop", "vagueClue": "Team strength"}, {"word": "Musical Chairs", "category": "Games & Pop", "vagueClue": "Party scramble"}, {"word": "Rubiks Cube", "category": "Games & Pop", "vagueClue": "Twisting colors"}, {"word": "Monsoon Rain", "category": "Nature", "vagueClue": "Seasonal change"}, {"word": "Rainbow", "category": "Nature", "vagueClue": "Brief sky sight"}, {"word": "Full Moon", "category": "Nature", "vagueClue": "Nighttime glow"}, {"word": "Waterfall", "category": "Nature", "vagueClue": "Loud scenic spot"}, {"word": "Desert", "category": "Nature", "vagueClue": "Dry landscape"}, {"word": "Volcano", "category": "Nature", "vagueClue": "Explosive mountain"}, {"word": "Ocean Wave", "category": "Nature", "vagueClue": "Constant motion"}, {"word": "Lightning", "category": "Nature", "vagueClue": "Sudden flash"}, {"word": "Sunflower", "category": "Nature", "vagueClue": "Bright plant"}, {"word": "Peacock", "category": "Nature", "vagueClue": "Colorful display"}, {"word": "Chameleon", "category": "Nature", "vagueClue": "Blends in"}, {"word": "Honeybee", "category": "Nature", "vagueClue": "Busy worker"}, {"word": "Penguin", "category": "Nature", "vagueClue": "Cold climate"}, {"word": "Cactus", "category": "Nature", "vagueClue": "Hard to touch"}, {"word": "Campfire", "category": "Nature", "vagueClue": "Warm outdoor gathering"}, {"word": "Fog", "category": "Nature", "vagueClue": "Low visibility"}, {"word": "Banyan Tree", "category": "Nature", "vagueClue": "Wide shade"}, {"word": "Firefly", "category": "Nature", "vagueClue": "Tiny evening light"}, {"word": "Detective", "category": "Characters", "vagueClue": "Looks for clues"}, {"word": "Chef", "category": "Characters", "vagueClue": "Works with heat"}, {"word": "Astronaut", "category": "Characters", "vagueClue": "Special suit"}, {"word": "Magician", "category": "Characters", "vagueClue": "Illusion and surprise"}, {"word": "Pilot", "category": "Characters", "vagueClue": "Uniformed professional"}, {"word": "Firefighter", "category": "Characters", "vagueClue": "Emergency responder"}, {"word": "Photographer", "category": "Characters", "vagueClue": "Captures moments"}, {"word": "Pirate", "category": "Characters", "vagueClue": "Adventure figure"}, {"word": "Stand-up Comic", "category": "Characters", "vagueClue": "Holds a mic"}, {"word": "Tour Guide", "category": "Characters", "vagueClue": "Leads groups"}, {"word": "Referee", "category": "Characters", "vagueClue": "Enforces rules"}, {"word": "Architect", "category": "Characters", "vagueClue": "Plans structures"}, {"word": "DJ", "category": "Characters", "vagueClue": "Controls the mood"}, {"word": "Scientist", "category": "Characters", "vagueClue": "Tests ideas"}, {"word": "Lifeguard", "category": "Characters", "vagueClue": "Watches closely"}, {"word": "Street Magician", "category": "Characters", "vagueClue": "Crowd entertainer"}, {"word": "News Anchor", "category": "Characters", "vagueClue": "On camera"}, {"word": "Delivery Rider", "category": "Characters", "vagueClue": "Always on the move"}, {"word": "Traffic Jam", "category": "Vibes", "vagueClue": "Tests patience"}, {"word": "Monday Morning", "category": "Vibes", "vagueClue": "Low energy start"}, {"word": "Power Cut", "category": "Vibes", "vagueClue": "Sudden pause"}, {"word": "Deja Vu", "category": "Vibes", "vagueClue": "Strange feeling"}, {"word": "Road Trip", "category": "Vibes", "vagueClue": "Playlist and snacks"}, {"word": "Exam Night", "category": "Vibes", "vagueClue": "Late-night stress"}, {"word": "Payday", "category": "Vibes", "vagueClue": "Monthly relief"}, {"word": "First Date", "category": "Vibes", "vagueClue": "Nervous excitement"}, {"word": "Long Weekend", "category": "Vibes", "vagueClue": "Extra freedom"}, {"word": "Spoiler Alert", "category": "Vibes", "vagueClue": "Ruins surprises"}, {"word": "Inside Joke", "category": "Vibes", "vagueClue": "Only a few get it"}, {"word": "Plot Twist", "category": "Vibes", "vagueClue": "Unexpected turn"}, {"word": "Snooze Button", "category": "Vibes", "vagueClue": "Five more minutes"}, {"word": "Low Battery", "category": "Vibes", "vagueClue": "Urgent panic"}, {"word": "Wedding Season", "category": "Vibes", "vagueClue": "Busy calendar"}, {"word": "Midnight Craving", "category": "Vibes", "vagueClue": "Late kitchen visit"}, {"word": "Nostalgia", "category": "Vibes", "vagueClue": "Old memories"}, {"word": "Group Photo", "category": "Vibes", "vagueClue": "One more take"}];
+    const CATEGORIES = ["All Mix", "Objects", "Places", "Food & Drinks", "Games & Pop", "Nature", "Characters", "Vibes"];
+    const STORAGE_KEY = "secret_envelope_impostor_v1";
+
+    const ROUND_PROMPTS = {
+      1: {
+        title: "Round 1 — First Impressions",
+        desc: "Go around the circle and say one subtle word or short phrase related to your card. Impostors: lean on your vague Round 1 clue without saying it verbatim!"
+      },
+      2: {
+        title: "Round 2 — Narrow It Down",
+        desc: "Give a second clue that proves to fellow Crewmates you know the word, while keeping it broad enough that the Impostor still can't guess it."
+      },
+      3: {
+        title: "Round 3 — Final Clues Before Voting",
+        desc: "Last chance to test anyone who sounded vague or off-topic. Once everyone has spoken, head into the group vote!"
+      }
+    };
+
+    // Safe storage wrapper with in-memory fallback
+    let memoryStore = null;
+    function loadSavedState() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return memoryStore;
+    }
+
+    function saveState(data) {
+      memoryStore = data;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    const saved = loadSavedState() || {};
+    const state = {
+      playerCount: Math.min(15, Math.max(3, Number(saved.playerCount) || 6)),
+      impostorCount: saved.impostorCount === 2 ? 2 : 1,
+      names: Array.isArray(saved.names) ? saved.names.slice(0, 15) : [],
+      category: CATEGORIES.includes(saved.category) ? saved.category : "All Mix",
+      namesOpen: false,
+      usedWordsByCat: {},
+      currentEntry: null,
+      impostorIndices: [],
+      viewed: [],
+      activePeekIndex: null,
+      phase: "deal", // deal | rounds | vote | reveal
+      activeRound: 1,
+      selectedSuspect: null
+    };
+
+    function ensureNames() {
+      for (let i = 0; i < 15; i++) {
+        if (!state.names[i] || !state.names[i].trim()) {
+          state.names[i] = `Player ${i + 1}`;
+        }
+      }
+      if (state.playerCount < 5 && state.impostorCount > 1) {
+        state.impostorCount = 1;
+      }
+    }
+
+    function persistPrefs() {
+      saveState({
+        playerCount: state.playerCount,
+        impostorCount: state.impostorCount,
+        names: state.names,
+        category: state.category
+      });
+    }
+
+    function pickNextWord() {
+      const pool = state.category === "All Mix"
+        ? WORD_DECK
+        : WORD_DECK.filter(item => item.category === state.category);
+
+      if (!state.usedWordsByCat[state.category]) {
+        state.usedWordsByCat[state.category] = new Set();
+      }
+      const usedSet = state.usedWordsByCat[state.category];
+      let available = pool.filter(item => !usedSet.has(item.word));
+      if (available.length === 0) {
+        usedSet.clear();
+        available = pool;
+      }
+      const chosen = available[Math.floor(Math.random() * available.length)];
+      usedSet.add(chosen.word);
+      return chosen;
+    }
+
+    function startNewDeal() {
+      ensureNames();
+      state.currentEntry = pickNextWord();
+      state.viewed = new Array(state.playerCount).fill(false);
+      state.activePeekIndex = null;
+      state.activeRound = 1;
+      state.selectedSuspect = null;
+      state.phase = "deal";
+
+      const indices = Array.from({ length: state.playerCount }, (_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+      state.impostorIndices = indices.slice(0, state.impostorCount).sort((a, b) => a - b);
+
+      renderAll();
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderSetup() {
+      document.getElementById("playerCountLabel").textContent = `${state.playerCount} Players`;
+      document.getElementById("decPlayers").disabled = state.playerCount <= 3;
+      document.getElementById("incPlayers").disabled = state.playerCount >= 15;
+
+      const imp1Btn = document.getElementById("imp1Btn");
+      const imp2Btn = document.getElementById("imp2Btn");
+      imp1Btn.classList.toggle("active", state.impostorCount === 1);
+      imp2Btn.classList.toggle("active", state.impostorCount === 2);
+      imp2Btn.disabled = state.playerCount < 5;
+
+      const catBar = document.getElementById("categoryBar");
+      catBar.innerHTML = CATEGORIES.map(cat => `
+        <button type="button" class="cat-pill ${state.category === cat ? "active" : ""}" data-cat="${escapeHtml(cat)}">
+          ${escapeHtml(cat)}
+        </button>
+      `).join("");
+
+      const drawer = document.getElementById("namesDrawer");
+      drawer.classList.toggle("hidden", !state.namesOpen);
+      document.getElementById("toggleNamesBtn").textContent = state.namesOpen ? "Done Editing" : "Edit Names";
+
+      if (state.namesOpen) {
+        const grid = document.getElementById("namesGrid");
+        let html = "";
+        for (let i = 0; i < state.playerCount; i++) {
+          html += `
+            <div class="name-input-wrap">
+              <span>#${i + 1}</span>
+              <input type="text" maxlength="22" data-idx="${i}" value="${escapeHtml(state.names[i])}" placeholder="Player ${i + 1}" />
+            </div>
+          `;
+        }
+        grid.innerHTML = html;
+      }
+    }
+
+    function renderDeal() {
+      const viewedCount = state.viewed.filter(Boolean).length;
+      document.getElementById("viewedStatus").textContent = `${viewedCount} / ${state.playerCount} Envelopes Viewed`;
+      document.getElementById("goToRoundsBtn").classList.toggle("hidden", viewedCount < state.playerCount);
+
+      const grid = document.getElementById("envelopesGrid");
+      let html = "";
+      for (let i = 0; i < state.playerCount; i++) {
+        const isViewed = state.viewed[i];
+        const name = escapeHtml(state.names[i]);
+        if (isViewed) {
+          html += `
+            <div class="envelope viewed" aria-label="${name} envelope viewed">
+              <div class="envelope-name">${name}</div>
+              <div class="viewed-badge">Viewed ✓</div>
+              <div class="envelope-hint">Sealed &amp; locked</div>
+            </div>
+          `;
+        } else {
+          html += `
+            <div class="envelope" role="button" tabindex="0" data-open-idx="${i}" aria-label="Open envelope for ${name}">
+              <svg class="envelope-flap" viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M0,0 L120,86 L240,0" fill="#F4EDE2" stroke="#D3C3AE" stroke-width="2" />
+              </svg>
+              <div class="envelope-name">${name}</div>
+              <div class="wax-seal">OPEN</div>
+              <div class="envelope-hint">Tap to peek privately</div>
+            </div>
+          `;
+        }
+      }
+      grid.innerHTML = html;
+    }
+
+    function renderPeekModal() {
+      const modal = document.getElementById("peekModal");
+      const content = document.getElementById("revealCardContent");
+      if (state.activePeekIndex === null) {
+        modal.classList.add("hidden");
+        return;
+      }
+
+      const idx = state.activePeekIndex;
+      const name = escapeHtml(state.names[idx]);
+      const isImp = state.impostorIndices.includes(idx);
+      const entry = state.currentEntry;
+
+      if (isImp) {
+        const multiNotice = state.impostorCount === 2
+          ? `<div class="multi-imp-note">2 Impostors are active this round</div>`
+          : "";
+        content.innerHTML = `
+          <div class="reveal-player">Envelope for ${name}</div>
+          <div class="role-badge role-impostor">Impostor</div>
+          ${multiNotice}
+          <div class="impostor-alert-title">YOU ARE THE IMPOSTOR</div>
+          <p class="reveal-tip" style="margin-bottom: 10px;">You have <strong>no secret word</strong>. Listen closely to others and blend in!</p>
+          <div class="vague-clue-box">
+            <div class="vague-clue-label">Round 1 Clue (Vague)</div>
+            <div class="vague-clue-text">“${escapeHtml(entry.vagueClue)}”</div>
+            <div class="vague-clue-note">Use this only as inspiration for Round 1—never say it word-for-word.</div>
+          </div>
+          <button type="button" class="btn btn-primary" id="hidePassBtn" style="width: 100%; padding: 12px;">Hide &amp; Pass Phone</button>
+        `;
+      } else {
+        content.innerHTML = `
+          <div class="reveal-player">Envelope for ${name}</div>
+          <div class="role-badge role-crew">Crewmate</div><br/>
+          <div class="cat-tag">Category: ${escapeHtml(entry.category)}</div>
+          <div class="secret-word">${escapeHtml(entry.word)}</div>
+          <p class="reveal-tip">Give subtle clues that prove you know this word without handing it away to the Impostor.</p>
+          <button type="button" class="btn btn-forest" id="hidePassBtn" style="width: 100%; padding: 12px;">Hide &amp; Pass Phone</button>
+        `;
+      }
+
+      modal.classList.remove("hidden");
+    }
+
+    function renderRounds() {
+      const meta = document.getElementById("roundsMeta");
+      meta.innerHTML = `
+        <span class="meta-badge">Category: ${escapeHtml(state.category)}</span>
+        <span class="meta-badge">${state.playerCount} Players</span>
+        <span class="meta-badge">${state.impostorCount} ${state.impostorCount === 1 ? "Impostor" : "Impostors"}</span>
+      `;
+
+      document.querySelectorAll(".round-tab").forEach(btn => {
+        btn.classList.toggle("active", Number(btn.dataset.round) === state.activeRound);
+      });
+
+      const info = ROUND_PROMPTS[state.activeRound];
+      document.getElementById("roundPromptBox").innerHTML = `
+        <h3>${info.title}</h3>
+        <p>${info.desc}</p>
+      `;
+    }
+
+    function renderVote() {
+      const grid = document.getElementById("voteGrid");
+      let html = "";
+      for (let i = 0; i < state.playerCount; i++) {
+        const selected = state.selectedSuspect === i ? "selected" : "";
+        html += `
+          <div class="vote-card ${selected}" data-vote-idx="${i}">
+            ${escapeHtml(state.names[i])}
+          </div>
+        `;
+      }
+      grid.innerHTML = html;
+
+      const confirmBtn = document.getElementById("confirmVoteBtn");
+      if (state.selectedSuspect !== null) {
+        confirmBtn.classList.remove("hidden");
+        confirmBtn.textContent = `Confirm Vote for ${state.names[state.selectedSuspect]}`;
+      } else {
+        confirmBtn.classList.add("hidden");
+      }
+    }
+
+    function renderOutcome() {
+      const caught = state.impostorIndices.includes(state.selectedSuspect);
+      const votedName = escapeHtml(state.names[state.selectedSuspect]);
+      const impNames = state.impostorIndices.map(i => escapeHtml(state.names[i])).join(" & ");
+      const banner = document.getElementById("outcomeBanner");
+
+      if (caught) {
+        banner.className = "outcome-banner outcome-win";
+        banner.innerHTML = `
+          <h2>Crewmates Win!</h2>
+          <p>The group voted out <strong>${votedName}</strong> and caught ${state.impostorCount === 1 ? "the Impostor" : "an Impostor"} (${impNames}).</p>
+        `;
+      } else {
+        banner.className = "outcome-banner outcome-lose";
+        banner.innerHTML = `
+          <h2>${state.impostorCount === 1 ? "The Impostor Escapes!" : "The Impostors Escape!"}</h2>
+          <p>The group voted out <strong>${votedName}</strong>, who was an innocent Crewmate. ${state.impostorCount === 1 ? "The Impostor was" : "The Impostors were"} <strong>${impNames}</strong>.</p>
+        `;
+      }
+
+      const entry = state.currentEntry;
+      document.getElementById("summaryStrip").innerHTML = `
+        <div class="summary-box">
+          <div class="lbl">Secret Word (${escapeHtml(entry.category)})</div>
+          <div class="val">${escapeHtml(entry.word)}</div>
+        </div>
+        <div class="summary-box">
+          <div class="lbl">Impostor Round 1 Vague Clue</div>
+          <div class="val">“${escapeHtml(entry.vagueClue)}”</div>
+        </div>
+      `;
+
+      let rosterHtml = "";
+      for (let i = 0; i < state.playerCount; i++) {
+        const isImp = state.impostorIndices.includes(i);
+        rosterHtml += `
+          <div class="roster-item ${isImp ? "is-imp" : ""}">
+            <span>${escapeHtml(state.names[i])}</span>
+            <span class="pill-mini ${isImp ? "pill-imp" : "pill-crew"}">${isImp ? "Impostor" : "Crewmate"}</span>
+          </div>
+        `;
+      }
+      document.getElementById("rosterList").innerHTML = rosterHtml;
+    }
+
+    function renderAll() {
+      renderSetup();
+
+      const dealView = document.getElementById("dealView");
+      const roundsView = document.getElementById("roundsView");
+      const voteView = document.getElementById("voteView");
+      const revealView = document.getElementById("revealView");
+      const setupSection = document.getElementById("setupSection");
+      const rulesCard = document.getElementById("rulesCard");
+
+      dealView.classList.toggle("hidden", state.phase !== "deal");
+      roundsView.classList.toggle("hidden", state.phase !== "rounds");
+      voteView.classList.toggle("hidden", state.phase !== "vote");
+      revealView.classList.toggle("hidden", state.phase !== "reveal");
+
+      // Show rules & setup on deal phase; keep setup accessible on deal
+      setupSection.classList.toggle("hidden", state.phase !== "deal");
+      rulesCard.classList.toggle("hidden", state.phase !== "deal");
+
+      if (state.phase === "deal") renderDeal();
+      if (state.phase === "rounds") renderRounds();
+      if (state.phase === "vote") renderVote();
+      if (state.phase === "reveal") renderOutcome();
+      renderPeekModal();
+    }
+
+    // Event Listeners
+    document.getElementById("decPlayers").addEventListener("click", () => {
+      if (state.playerCount > 3) {
+        state.playerCount--;
+        if (state.playerCount < 5) state.impostorCount = 1;
+        persistPrefs();
+        startNewDeal();
+      }
+    });
+
+    document.getElementById("incPlayers").addEventListener("click", () => {
+      if (state.playerCount < 15) {
+        state.playerCount++;
+        persistPrefs();
+        startNewDeal();
+      }
+    });
+
+    document.getElementById("imp1Btn").addEventListener("click", () => {
+      if (state.impostorCount !== 1) {
+        state.impostorCount = 1;
+        persistPrefs();
+        startNewDeal();
+      }
+    });
+
+    document.getElementById("imp2Btn").addEventListener("click", () => {
+      if (state.playerCount >= 5 && state.impostorCount !== 2) {
+        state.impostorCount = 2;
+        persistPrefs();
+        startNewDeal();
+      }
+    });
+
+    document.getElementById("toggleNamesBtn").addEventListener("click", () => {
+      state.namesOpen = !state.namesOpen;
+      renderSetup();
+    });
+
+    document.getElementById("resetNamesBtn").addEventListener("click", () => {
+      for (let i = 0; i < 15; i++) state.names[i] = `Player ${i + 1}`;
+      persistPrefs();
+      renderAll();
+    });
+
+    document.getElementById("namesGrid").addEventListener("input", (e) => {
+      const input = e.target.closest("input[data-idx]");
+      if (!input) return;
+      const idx = Number(input.dataset.idx);
+      state.names[idx] = input.value.trim() || `Player ${idx + 1}`;
+      persistPrefs();
+      renderDeal();
+    });
+
+    document.getElementById("categoryBar").addEventListener("click", (e) => {
+      const pill = e.target.closest(".cat-pill");
+      if (!pill) return;
+      const cat = pill.dataset.cat;
+      if (cat && cat !== state.category) {
+        state.category = cat;
+        persistPrefs();
+        startNewDeal();
+      }
+    });
+
+    document.getElementById("envelopesGrid").addEventListener("click", (e) => {
+      const env = e.target.closest(".envelope[data-open-idx]");
+      if (!env) return;
+      const idx = Number(env.dataset.openIdx);
+      if (!state.viewed[idx]) {
+        state.activePeekIndex = idx;
+        renderPeekModal();
+      }
+    });
+
+    document.getElementById("peekModal").addEventListener("click", (e) => {
+      if (e.target.id === "hidePassBtn") {
+        const idx = state.activePeekIndex;
+        if (idx !== null) {
+          state.viewed[idx] = true;
+          state.activePeekIndex = null;
+          if (state.viewed.every(Boolean)) {
+            state.phase = "rounds";
+          }
+          renderAll();
+        }
+      }
+    });
+
+    document.getElementById("redoDealBtn").addEventListener("click", startNewDeal);
+    document.getElementById("roundsRedoBtn").addEventListener("click", startNewDeal);
+    document.getElementById("nextRoundBtn").addEventListener("click", startNewDeal);
+
+    document.getElementById("goToRoundsBtn").addEventListener("click", () => {
+      state.phase = "rounds";
+      renderAll();
+    });
+
+    document.querySelectorAll(".round-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.activeRound = Number(btn.dataset.round);
+        renderRounds();
+      });
+    });
+
+    document.getElementById("startVoteBtn").addEventListener("click", () => {
+      state.selectedSuspect = null;
+      state.phase = "vote";
+      renderAll();
+    });
+
+    document.getElementById("backToRoundsBtn").addEventListener("click", () => {
+      state.phase = "rounds";
+      renderAll();
+    });
+
+    document.getElementById("voteGrid").addEventListener("click", (e) => {
+      const card = e.target.closest(".vote-card[data-vote-idx]");
+      if (!card) return;
+      state.selectedSuspect = Number(card.dataset.voteIdx);
+      renderVote();
+    });
+
+    document.getElementById("confirmVoteBtn").addEventListener("click", () => {
+      if (state.selectedSuspect !== null) {
+        state.phase = "reveal";
+        renderAll();
+      }
+    });
+
+    // Initialize
+    ensureNames();
+    startNewDeal();
+  </script>
+</body>
+</html>
